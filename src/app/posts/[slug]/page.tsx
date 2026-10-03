@@ -1,8 +1,10 @@
-import { format } from 'date-fns'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Bio from '../../../components/Bio'
 import Layout from '../../../components/Layout'
+import OutdatedNotice from '../../../components/OutdatedNotice'
+import PostDate from '../../../components/PostDate'
+import TagList from '../../../components/TagList'
 import { siteTitle } from '../../../data/static'
 import { generateMetadata as generateSEOMetadata } from '../../../lib/metadata'
 import {
@@ -44,9 +46,13 @@ export default async function BlogPost({ params }: BlogPostProps) {
   return (
     <Layout title={siteTitle}>
       <h1>{post.title}</h1>
-      <p className="mb-4">
-        {post.date && format(new Date(post.date), 'MMMM dd, yyyy')}
+      <p className="mb-1">
+        <PostDate date={post.date} />
       </p>
+      <div className="mb-4">
+        <TagList tags={post.tags} />
+      </div>
+      {post.outdated && <OutdatedNotice date={post.date} />}
       {/* article-body scopes the Markdown styling in globals.css so it does
           not leak into the header, the listing, or the pagination. */}
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: contentHtml is
@@ -56,22 +62,28 @@ export default async function BlogPost({ params }: BlogPostProps) {
       <hr className="mb-4" />
       <Bio />
 
-      <ul className="flex list-none flex-wrap justify-between p-0">
-        <li>
-          {previous && (
-            <Link href={`/posts/${previous.slug}`} rel="prev">
-              ← {previous.title}
-            </Link>
-          )}
-        </li>
-        <li>
-          {next && (
-            <Link href={`/posts/${next.slug}`} rel="next">
-              {next.title} →
-            </Link>
-          )}
-        </li>
-      </ul>
+      {/* The label is Japanese because the document is (`lang="ja"`), even
+          though some chrome around it is still English. It is what a screen
+          reader announces when it reaches this landmark, so it belongs in the
+          reader's language rather than the interface's. */}
+      <nav aria-label="前後の記事">
+        <ul className="flex list-none flex-wrap justify-between p-0">
+          <li>
+            {previous && (
+              <Link href={`/posts/${previous.slug}`} rel="prev">
+                ← {previous.title}
+              </Link>
+            )}
+          </li>
+          <li>
+            {next && (
+              <Link href={`/posts/${next.slug}`} rel="next">
+                {next.title} →
+              </Link>
+            )}
+          </li>
+        </ul>
+      </nav>
     </Layout>
   )
 }
